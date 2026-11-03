@@ -1,0 +1,42 @@
+2026-11-04 01:37:56 [INFO] config: {'seed': 42, 'valid_size': 5000, 'epochs': 20, 'batch_size': 4, 'lr': 0.001, 'momentum': 0.9, 'num_workers': 2, 'device': 'mps', 'torch': '2.15.0'}
+2026-11-04 01:38:00 [INFO] train_size: 45000, valid_size: 5000, test_size: 10000
+2026-11-04 01:38:00 [INFO] Start Training (20 epochs)
+2026-11-04 01:39:08 [INFO] Epoch 1/20 - train_loss: 2.2549, train_acc: 0.1282, valid_loss: 1.9672, valid_acc: 0.2626
+2026-11-04 01:40:03 [INFO] Epoch 2/20 - train_loss: 1.6764, train_acc: 0.3749, valid_loss: 1.4532, valid_acc: 0.4662
+2026-11-04 01:40:59 [INFO] Epoch 3/20 - train_loss: 1.3193, train_acc: 0.5132, valid_loss: 1.1566, valid_acc: 0.5884
+2026-11-04 01:41:55 [INFO] Epoch 4/20 - train_loss: 1.0473, train_acc: 0.6272, valid_loss: 0.9454, valid_acc: 0.6668
+2026-11-04 01:42:50 [INFO] Epoch 5/20 - train_loss: 0.8918, train_acc: 0.6853, valid_loss: 0.8827, valid_acc: 0.6854
+2026-11-04 01:43:46 [INFO] Epoch 6/20 - train_loss: 0.7852, train_acc: 0.7238, valid_loss: 0.8053, valid_acc: 0.7186
+2026-11-04 01:44:42 [INFO] Epoch 7/20 - train_loss: 0.7036, train_acc: 0.7509, valid_loss: 0.8288, valid_acc: 0.7134
+2026-11-04 01:45:39 [INFO] Epoch 8/20 - train_loss: 0.6378, train_acc: 0.7771, valid_loss: 0.7567, valid_acc: 0.7460
+2026-11-04 01:46:35 [INFO] Epoch 9/20 - train_loss: 0.5798, train_acc: 0.7973, valid_loss: 0.8392, valid_acc: 0.7142
+2026-11-04 01:47:32 [INFO] Epoch 10/20 - train_loss: 0.5333, train_acc: 0.8126, valid_loss: 0.7750, valid_acc: 0.7398
+2026-11-04 01:48:28 [INFO] Epoch 11/20 - train_loss: 0.4994, train_acc: 0.8242, valid_loss: 0.8424, valid_acc: 0.7352
+2026-11-04 01:49:25 [INFO] Epoch 12/20 - train_loss: 0.4685, train_acc: 0.8344, valid_loss: 0.8538, valid_acc: 0.7360
+2026-11-04 01:50:21 [INFO] Epoch 13/20 - train_loss: 0.4493, train_acc: 0.8434, valid_loss: 0.8662, valid_acc: 0.7270
+2026-11-04 01:51:18 [INFO] Epoch 14/20 - train_loss: 0.4281, train_acc: 0.8491, valid_loss: 0.8796, valid_acc: 0.7298
+2026-11-04 01:52:15 [INFO] Epoch 15/20 - train_loss: 0.4138, train_acc: 0.8552, valid_loss: 0.8869, valid_acc: 0.7336
+2026-11-04 01:53:11 [INFO] Epoch 16/20 - train_loss: 0.4046, train_acc: 0.8588, valid_loss: 0.9820, valid_acc: 0.7054
+2026-11-04 01:54:08 [INFO] Epoch 17/20 - train_loss: 0.4009, train_acc: 0.8622, valid_loss: 0.9892, valid_acc: 0.7198
+2026-11-04 01:55:04 [INFO] Epoch 18/20 - train_loss: 0.3872, train_acc: 0.8668, valid_loss: 0.9629, valid_acc: 0.7430
+2026-11-04 01:56:01 [INFO] Epoch 19/20 - train_loss: 0.3817, train_acc: 0.8701, valid_loss: 0.9985, valid_acc: 0.7342
+2026-11-04 01:56:58 [INFO] Epoch 20/20 - train_loss: 0.3791, train_acc: 0.8719, valid_loss: 1.0368, valid_acc: 0.7290
+2026-11-04 01:56:58 [INFO] Best Epoch: 8 (valid_acc=0.7460)
+2026-11-04 01:57:11 [INFO] classification report
+              precision    recall  f1-score   support
+
+    airplane     0.7653    0.7860    0.7755      1000
+  automobile     0.8385    0.8930    0.8649      1000
+        bird     0.6329    0.6190    0.6259      1000
+         cat     0.5917    0.5450    0.5674      1000
+        deer     0.6438    0.7500    0.6928      1000
+         dog     0.7139    0.6040    0.6544      1000
+        frog     0.8017    0.7720    0.7866      1000
+       horse     0.7325    0.7940    0.7620      1000
+        ship     0.8462    0.8030    0.8240      1000
+       truck     0.8224    0.8240    0.8232      1000
+
+    accuracy                         0.7390     10000
+   macro avg     0.7389    0.7390    0.7377     10000
+weighted avg     0.7389    0.7390    0.7377     10000
+

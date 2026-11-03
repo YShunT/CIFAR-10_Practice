@@ -74,6 +74,7 @@ python src/main.py
 
 ## 結果
 
-| 実験 | モデル | パラメータ数 | best epoch | valid accuracy | test accuracy | test macro F1 |
+| 実験 | モデル | パラメータ数 | valid accuracy | test accuracy | test macro F1 |
 |---|---|---|---|---|---|---|
-| BASELINE | CNN（Conv 5×5 × 2 + 全結合 × 3） | 62,006 | 9 | 0.6372 | 0.6305 | 0.6320 |
+| BASELINE | CNN（Conv 5×5 × 2 + 全結合 × 3） | 62,006 | 0.6372 | 0.6305 | 0.6320 |
+| CNN_plus_param | CNN（Conv 3×3 × 2 + MaxPool のブロック × 3（16/32/64ch）+ 全結合 × 3） | 206,094 | 0.7460 | 0.7390 | 0.7377 |
