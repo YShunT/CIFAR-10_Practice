@@ -1,0 +1,11 @@
+{
+  "seed": 42,
+  "valid_size": 5000,
+  "epochs": 20,
+  "batch_size": 4,
+  "lr": 0.001,
+  "momentum": 0.9,
+  "num_workers": 2,
+  "device": "mps",
+  "torch": "2.15.0"
+}
