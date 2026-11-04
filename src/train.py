@@ -38,13 +38,17 @@ def train_model(train_loader, valid_loader, device):
     optimizer = torch.optim.SGD(
         model.parameters(), lr=TRAIN_PARAMS["lr"], momentum=TRAIN_PARAMS["momentum"]
     )
+    
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
 
     history = []
     best_epoch, best_acc, best_state = 0, 0.0, None
 
     logger.info(f"Start Training ({epochs} epochs)")
     for epoch in range(1, epochs + 1):
+        lr = optimizer.param_groups[0]["lr"]
         train_loss, train_acc = train_one_epoch(model, train_loader, criterion, optimizer, device)
+        scheduler.step()
         y_val, val_prob = predict(model, valid_loader, device)
         val_metrics = compute_metrics(y_val, val_prob)
 
@@ -56,7 +60,7 @@ def train_model(train_loader, valid_loader, device):
             "valid_logloss": val_metrics["logloss"],
         })
         logger.info(
-            f"Epoch {epoch}/{epochs} - "
+            f"Epoch {epoch}/{epochs} - lr: {lr:.6f}, "
             f"train_loss: {train_loss:.4f}, train_acc: {train_acc:.4f}, "
             f"valid_loss: {val_metrics['logloss']:.4f}, valid_acc: {val_metrics['accuracy']:.4f}"
         )

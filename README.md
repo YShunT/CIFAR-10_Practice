@@ -47,7 +47,7 @@ python src/main.py
 
 ## 学習条件
 
-全実験で共通の条件。前処理・最適化・バッチサイズは [PyTorch の CIFAR-10 チュートリアル](https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html) と同じ。
+基本の条件（CNN_final で変えた点は下の表を参照）。前処理・最適化・バッチサイズは [PyTorch の CIFAR-10 チュートリアル](https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html) と同じ。
 
 - 前処理：`ToTensor` で [0, 1] にした後、`Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))` で [-1, 1] に正規化
 - 損失関数：CrossEntropyLoss
@@ -61,6 +61,7 @@ python src/main.py
 | BASELINE | チュートリアルのモデル（Conv 5×5 × 2 + 全結合 × 3） |
 | CNN_plus_param | モデルの幅と深さを増やす（Conv 3×3 × 2 + MaxPool のブロック × 3、16/32/64ch） |
 | CNN_param_aug | 学習データのみデータ拡張（`RandomCrop(32, padding=4)` + `RandomHorizontalFlip`） |
+| CNN_final | 各 Conv の後に BatchNorm を追加。バッチサイズを 32 にし、学習率をそれに合わせて 8 倍の 0.008 にする。40 エポックに延長し、学習率を `CosineAnnealingLR` で 0.008 → 0 へ下げる |
 
 ## 推論 API（実装予定）
 
@@ -84,4 +85,5 @@ python src/main.py
 |---|---|---|---|---|---|
 | BASELINE | CNN（Conv 5×5 × 2 + 全結合 × 3） | 62,006 | 0.6372 | 0.6305 | 0.6320 |
 | CNN_plus_param | CNN（Conv 3×3 × 2 + MaxPool のブロック × 3（16/32/64ch）+ 全結合 × 3） | 206,094 | 0.7460 | 0.7390 | 0.7377 |
-| CNN_param_aug | CNN_plus_param + データ拡張（ランダムクロップ + 左右反転） | 206,094 | 0.7950 | 0.7857 | 0.7847 |
+| CNN_param_aug | + データ拡張（ランダムクロップ + 左右反転） | 206,094 | 0.7950 | 0.7857 | 0.7847 |
+| CNN_final | + BatchNorm | 206,318 | 0.8690 | 0.8627 | 0.8625 |
