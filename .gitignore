@@ -3,3 +3,5 @@
 .DS_Store
 __pycache__/
 /outputs/**/model.pt
+!/outputs/CNN_final/model.pt
+/samples/
