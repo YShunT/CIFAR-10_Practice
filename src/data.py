@@ -8,16 +8,26 @@ from torch.utils.data import DataLoader, Dataset
 
 from config import DATA_PATH, SEED, TRAIN_PARAMS, VALID_SIZE
 
+# [0, 1] に変換してから、チュートリアルと同じく [-1, 1] に正規化する
+EVAL_TRANSFORM = T.Compose([
+    T.ToTensor(),
+    T.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+])
+
+# 学習データだけ、ランダムクロップ（上下左右に最大4画素ずらす）と左右反転でデータ拡張する
+# 余白が黒（0）になるよう、正規化の前にかける
+TRAIN_TRANSFORM = T.Compose([
+    T.ToTensor(),
+    T.RandomCrop(32, padding=4),
+    T.RandomHorizontalFlip(),
+    T.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+])
 
 class CIFAR10Dataset(Dataset):
-    def __init__(self, images, labels):
+    def __init__(self, images, labels, transform):
         self.images = images
         self.labels = labels
-        # [0, 1] に変換してから、チュートリアルと同じく [-1, 1] に正規化する
-        self.transform = T.Compose([
-            T.ToTensor(),
-            T.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
-        ])
+        self.transform = transform
 
     def __len__(self):
         return len(self.labels)
@@ -57,7 +67,7 @@ def load_data():
         num_workers=TRAIN_PARAMS["num_workers"],
         persistent_workers=TRAIN_PARAMS["num_workers"] > 0, 
     )
-    train_loader = DataLoader(CIFAR10Dataset(X_tr, y_tr), shuffle=True, **loader_kwargs)
-    valid_loader = DataLoader(CIFAR10Dataset(X_val, y_val), shuffle=False, **loader_kwargs)
-    test_loader = DataLoader(CIFAR10Dataset(X_test, y_test), shuffle=False, **loader_kwargs)
+    train_loader = DataLoader(CIFAR10Dataset(X_tr, y_tr, TRAIN_TRANSFORM), shuffle=True, **loader_kwargs)
+    valid_loader = DataLoader(CIFAR10Dataset(X_val, y_val, EVAL_TRANSFORM), shuffle=False, **loader_kwargs)
+    test_loader = DataLoader(CIFAR10Dataset(X_test, y_test, EVAL_TRANSFORM), shuffle=False, **loader_kwargs)
     return train_loader, valid_loader, test_loader

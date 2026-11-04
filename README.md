@@ -47,14 +47,20 @@ python src/main.py
 
 ## 学習条件
 
-全実験で共通。実験ごとに変えるのはモデル構造のみ。
+全実験で共通の条件。前処理・最適化・バッチサイズは [PyTorch の CIFAR-10 チュートリアル](https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html) と同じ。
 
-- 前処理：`ToTensor` で [0, 1] にした後、`Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))` で [-1, 1] に正規化（データ拡張なし）
+- 前処理：`ToTensor` で [0, 1] にした後、`Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))` で [-1, 1] に正規化
 - 損失関数：CrossEntropyLoss
 - 最適化：SGD（lr=0.001, momentum=0.9）
 - バッチサイズ 4、20 エポック
 
-前処理・最適化・バッチサイズは [PyTorch の CIFAR-10 チュートリアル](https://pytorch.org/tutorials/beginner/blitz/cifar10_tutorial.html) と同じ。
+実験ごとの変更点（前の実験との差分を 1 つずつ加える）：
+
+| 実験 | 変更点 |
+|---|---|
+| BASELINE | チュートリアルのモデル（Conv 5×5 × 2 + 全結合 × 3） |
+| CNN_plus_param | モデルの幅と深さを増やす（Conv 3×3 × 2 + MaxPool のブロック × 3、16/32/64ch） |
+| CNN_param_aug | 学習データのみデータ拡張（`RandomCrop(32, padding=4)` + `RandomHorizontalFlip`） |
 
 ## 推論 API（実装予定）
 
@@ -75,6 +81,7 @@ python src/main.py
 ## 結果
 
 | 実験 | モデル | パラメータ数 | valid accuracy | test accuracy | test macro F1 |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
 | BASELINE | CNN（Conv 5×5 × 2 + 全結合 × 3） | 62,006 | 0.6372 | 0.6305 | 0.6320 |
 | CNN_plus_param | CNN（Conv 3×3 × 2 + MaxPool のブロック × 3（16/32/64ch）+ 全結合 × 3） | 206,094 | 0.7460 | 0.7390 | 0.7377 |
+| CNN_param_aug | CNN_plus_param + データ拡張（ランダムクロップ + 左右反転） | 206,094 | 0.7950 | 0.7857 | 0.7847 |

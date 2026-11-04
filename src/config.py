@@ -2,7 +2,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "cifar-10-python.tar.gz"
-OUTPUT_DIR = ROOT / "outputs" / "CNN_plus_param"
+OUTPUT_DIR = ROOT / "outputs" / "CNN_param_aug"
 
 SEED = 42
 VALID_SIZE = 5000  
