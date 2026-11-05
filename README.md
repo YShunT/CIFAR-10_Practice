@@ -46,28 +46,3 @@ python src/main.py
 | CNN_plus_param | 206,094 | 0.7460 | 0.7390 | 0.7377 |
 | CNN_param_aug | 206,094 | 0.7950 | 0.7857 | 0.7847 |
 | CNN_final | 206,318 | 0.8690 | 0.8627 | 0.8625 |
-
-## 推論 API
-
-`outputs/CNN_final/model.pt` を読み込んで推論する。プロジェクトのルートで起動し、http://localhost:8000/docs から画像を送って試せる。
-
-```bash
-.venv/bin/uvicorn api.main:app --port 8000
-```
-
-| メソッド | パス | request |
-|---|---|---|
-| POST | `/prediction/image` | 画像ファイル（`files`、複数可） |
-| POST | `/prediction/uri` | `{"uris": ["https://..."]}`（複数可） |
-| GET | `/health` | なし |
-
-```bash
-# path/to/image.jpg を送りたい画像のパスに置き換える（-F を並べると複数枚送れる）
-curl -X POST http://localhost:8000/prediction/image -F "files=@path/to/image.jpg"
-```
-
-```json
-{"predictions": [{"classification_results": ["cat"], "score": [0.9998]}]}
-```
-
-`score` は予測クラスの確率。画像を読めない・取得できないときは 400 を返す。

@@ -1,0 +1,160 @@
+================================================================
+CIFAR-10 画像分類 API 使用方法
+================================================================
+
+GitHub: https://github.com/YShunT/CIFAR-10
+
+CIFAR-10 で学習した CNN（test accuracy 0.8627）を使い、送られた画像を
+10 クラス（airplane, automobile, bird, cat, deer, dog, frog, horse, ship, truck）
+に分類して、クラス名と予測スコアを返す Web API。
+
+
+----------------------------------------------------------------
+1. 動作環境
+----------------------------------------------------------------
+
+動作を確認した環境
+  OS      : macOS 26.4.1
+  CPU/GPU : Apple M5（学習は MPS、推論 API は CPU を使用）
+  メモリ  : 32GB
+  Python  : 3.11.15
+
+推論 API は CPU だけで動く。
+学習は CUDA / MPS / CPU の中から使えるものを自動で選ぶ。
+
+
+----------------------------------------------------------------
+2. 使用したライブラリのバージョン
+----------------------------------------------------------------
+
+requirements.txt に記載（pip install -r requirements.txt で入る）
+  torch             2.15.0   モデルの学習・推論
+  torchvision       0.29.2   画像の前処理・データ拡張
+  scikit-learn      1.9.1    データ分割、評価指標
+  numpy             2.4.6    配列処理
+  pandas            3.1.0    データ処理
+  matplotlib        3.11.2   学習曲線・混同行列の描画
+  fastapi           0.162.0  Web API
+  uvicorn           0.54.0   API サーバー
+  python-multipart  0.0.33   画像ファイルのアップロード受信
+  httpx             0.28.1   URI からの画像取得
+  pillow            13.0.0   画像の読み込み・リサイズ
+
+上記と一緒に自動で入る主なライブラリ
+  pydantic          2.14.2   request / response の型定義
+  starlette         1.10.0   FastAPI の土台
+
+
+----------------------------------------------------------------
+3. セットアップ
+----------------------------------------------------------------
+
+  git clone https://github.com/YShunT/CIFAR-10.git
+  cd CIFAR-10
+  python3.11 -m venv .venv
+  source .venv/bin/activate        （Windows の場合: .venv\Scripts\activate）
+  pip install -r requirements.txt
+
+学習済みモデル（outputs/CNN_final/model.pt）はリポジトリに含まれているため、
+API を使うだけならデータのダウンロードや学習は不要。
+
+
+----------------------------------------------------------------
+4. 推論 API の起動
+----------------------------------------------------------------
+
+プロジェクトのルート（CIFAR-10/）で実行する。
+
+  uvicorn api.main:app --port 8000
+
+「Application startup complete.」と表示されれば起動完了（モデルの読み込みも完了）。
+止めるときは Ctrl+C。
+
+
+----------------------------------------------------------------
+5. 推論 API の使い方
+----------------------------------------------------------------
+
+エンドポイント
+  POST /prediction/image   画像ファイルを送って分類する（複数枚可）
+  POST /prediction/uri     画像の URI を送って分類する（複数可）
+  GET  /health             起動確認
+
+(1) ブラウザから試す
+  起動した状態でブラウザから http://localhost:8000/docs を開く。
+    1. 「POST /prediction/image」を開き、「Try it out」を押す
+    2. files の「ファイルを選択」で画像を選ぶ（「Add string item」で枚数を増やせる）
+    3. 「Execute」を押すと、下の Response body に結果が表示される
+  /prediction/uri も同様に、uris に画像の URL を入れて Execute を押す。
+
+(2) コマンドから試す（別のターミナルで実行）
+  画像ファイルを送る（path/to/image.jpg を送りたい画像のパスに置き換える）
+    curl -X POST http://localhost:8000/prediction/image -F "files=@path/to/image.jpg"
+
+  複数枚送る（-F を並べる）
+    curl -X POST http://localhost:8000/prediction/image -F "files=@a.png" -F "files=@b.jpg"
+
+  画像の URI を送る
+    curl -X POST http://localhost:8000/prediction/uri \
+      -H "Content-Type: application/json" \
+      -d '{"uris": ["https://（画像の URL）"]}'
+
+response
+  送った画像の順に predictions へ結果が並ぶ。score は予測したクラスの確率。
+
+    {"predictions": [{"classification_results": ["cat"], "score": [0.9998]}]}
+
+エラー
+  400 : 画像として読み込めないファイル、URI から画像を取得できない
+  422 : request の形式が不正（files がない、URI が http / https でない など）
+
+注意
+  - 対応する画像形式は JPEG / PNG など Pillow で開けるもの。サイズは任意で、
+    RGB に変換して 32×32 に縮小してから推論する（学習時と同じ前処理）。
+  - URI は http / https のみ対応。S3 などに置いた画像は署名付き URL を発行すれば使える。
+  - CIFAR-10 は物体が中央に大きく写った 32×32 の画像なので、一般の写真では
+    test accuracy（0.8627）より精度が下がることがある。
+
+
+----------------------------------------------------------------
+6. 学習の再現（任意）
+----------------------------------------------------------------
+
+  1. https://www.cs.toronto.edu/~kriz/cifar.html から
+     「CIFAR-10 python version」（cifar-10-python.tar.gz）をダウンロードし、
+     展開せずに data/ に置く（data/cifar-10-python.tar.gz）
+  2. プロジェクトのルートで実行する
+       python src/main.py
+
+  結果は src/config.py の OUTPUT_DIR（現在は outputs/CNN_final）に保存され、
+  既存の結果は上書きされる。Apple M5（MPS）で約 4 分。
+
+  保存されるもの
+    .log                       学習ログ、test の classification report
+    config.json                実験条件
+    metrics.json               valid / test の accuracy・macro F1・logloss
+    learning_curve.png         学習曲線
+    confusion_matrix_test.png  test の混同行列
+    model.pt                   学習済みモデルの重み（API が読み込む）
+
+
+----------------------------------------------------------------
+7. ディレクトリ構成
+----------------------------------------------------------------
+
+  CIFAR-10/
+  ├── api/              推論 API
+  │   ├── main.py       エンドポイント定義、起動時のモデル読み込み
+  │   ├── ml.py         モデルの読み込み・前処理・推論
+  │   └── schemas.py    request / response の形式
+  ├── src/              学習・評価
+  │   ├── config.py     パス・乱数シード・学習パラメータ
+  │   ├── data.py       データ読み込み・分割・前処理・データ拡張
+  │   ├── models.py     CNN の定義
+  │   ├── train.py      学習ループ
+  │   ├── evaluate.py   予測・評価指標・図の作成
+  │   └── main.py       学習の実行
+  ├── outputs/          実験ごとの結果（CNN_final が最終モデル）
+  ├── requirements.txt
+  ├── README.md
+  └── USAGE.txt         本ファイル
